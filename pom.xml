@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.2</version>
+        <version>4.2.1</version>
     </parent>
 
     <groupId>it.gov.pagopa.onboarding.workflow</groupId>
@@ -22,23 +22,24 @@
     <dependencyManagement>
         <dependencies>
 
-            <!-- Spring Cloud BOM -->
+            <!-- Spring Cloud BOM (2026.0.x "Paddington" is the release train for Spring Boot 4.2) -->
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
-                <version>2025.1.1</version>
+                <version>2026.0.1</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
 
-            <!-- Azure BOM -->
+            <!-- Azure BOM (7.6.0 is the release compatible with Spring Boot 4.0-4.2 / Spring Cloud 2025.1-2026.0) -->
             <dependency>
                 <groupId>com.azure.spring</groupId>
                 <artifactId>spring-cloud-azure-dependencies</artifactId>
-                <version>7.1.0</version>
+                <version>7.6.0</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!-- Not managed by the Spring Boot parent: pinned to the CVE-2025-48976 fix (transitive via feign-form-spring) -->
             <dependency>
                 <groupId>commons-fileupload</groupId>
                 <artifactId>commons-fileupload</artifactId>
@@ -55,10 +56,24 @@
                 <artifactId>commons-compress</artifactId>
                 <version>1.28.0</version>
             </dependency>
+            <!-- Not managed by the Spring Boot parent: CVE-fix pin (OSV-clean at 2.21.0; latest is 2.22.0
+                 but no CVE/compatibility driver to bump) -->
             <dependency>
                 <groupId>commons-io</groupId>
                 <artifactId>commons-io</artifactId>
                 <version>2.21.0</version>
+            </dependency>
+            <!-- Not managed by the Spring Boot parent (they come from kafka-clients): pinned to
+                 clear the High CVE findings on the compression path (fixed in 1.1.10.9 / 1.11.4) -->
+            <dependency>
+                <groupId>org.xerial.snappy</groupId>
+                <artifactId>snappy-java</artifactId>
+                <version>1.1.10.9</version>
+            </dependency>
+            <dependency>
+                <groupId>at.yawk.lz4</groupId>
+                <artifactId>lz4-java</artifactId>
+                <version>1.11.4</version>
             </dependency>
 
         </dependencies>
@@ -136,14 +151,20 @@
         <dependency>
             <groupId>io.github.openfeign</groupId>
             <artifactId>feign-okhttp</artifactId>
-            <version>13.11</version>
+            <!-- Version managed by the Spring Cloud OpenFeign BOM (feign-bom, via spring-cloud-dependencies) -->
         </dependency>
+        <!-- janino removed: it was only needed for the Janino-based <if> condition in logback-spring.xml,
+             removed in Logback 1.6.x (Boot 4.2); the config now uses the type-safe <condition> element.
+             Spring Boot 4.2 no longer manages janino either. -->
+        <!-- Nullability annotations: the Spring Framework 7 replacement for the deprecated
+             org.springframework.lang.Nullable/NonNull (version managed by the Spring Boot parent) -->
         <dependency>
-            <groupId>org.codehaus.janino</groupId>
-            <artifactId>janino</artifactId>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
         </dependency>
 
-        <!-- Security fixes -->
+
+        <!-- Security fixes: not managed by the Spring Boot parent (4.2.x does not manage okhttp3) -->
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>okhttp</artifactId>
@@ -155,7 +176,7 @@
         <dependency>
             <groupId>de.flapdoodle.embed</groupId>
             <artifactId>de.flapdoodle.embed.mongo.spring4x</artifactId>
-            <version>4.24.0</version>
+            <version>4.33.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -176,6 +197,9 @@
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-contract-wiremock</artifactId>
+            <!-- Not managed by the Spring Cloud 2026.0 BOM anymore (Contract left the release train);
+                 5.0.x is the standalone line, compatible with Spring Boot 4.2 -->
+            <version>5.0.3</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -202,14 +226,18 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.15.0</version>
+                <!-- Version managed by the Spring Boot parent (3.16.0) -->
                 <configuration>
                     <release>25</release>
+                    <compilerArgs>
+                        <arg>-Xlint:deprecation</arg>
+                    </compilerArgs>
                     <annotationProcessorPaths>
                         <path>
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
-                            <version>1.18.42</version>
+                            <!-- Version managed by the Spring Boot parent (lombok.version) -->
+                            <version>${lombok.version}</version>
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
@@ -236,7 +264,7 @@
             <plugin>
                 <groupId>io.github.git-commit-id</groupId>
                 <artifactId>git-commit-id-maven-plugin</artifactId>
-                <version>7.0.0</version>
+                <!-- Version managed by the Spring Boot parent (9.2.0) -->
                 <executions>
                     <execution>
                         <id>get-the-git-infos</id>
