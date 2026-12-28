@@ -227,8 +227,8 @@ management:
     health:
       probes.enabled: true
       group:
-        readiness.include: "*"
-        liveness.include: livenessState,diskSpace,ping,binders,streams
+        readiness.include: readinessState,diskSpace,ping
+        liveness.include: livenessState,diskSpace,ping
       logging.slow-indicator-threshold: ${HEALTH_ACTUATOR_LOGGER_TIMEOUT_DURATION:PT1S}
   endpoints:
     jmx:
